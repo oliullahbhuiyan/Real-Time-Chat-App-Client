@@ -13,12 +13,12 @@ interface TMessage {
     createdAt: string;
     updatedAt: string;
     conversationId: string;
-    senderId: string;
+    senderId: string; 
 }
 const MessageInbox = () => {
     const { conversationId } = useParams()
     const { data: myConversations, isLoading } = useGetMyMessagesByConversationIdQuery(conversationId)
-
+console.log(myConversations?.data);
 
     const messagesEndRef = useRef<HTMLDivElement>(null);
 

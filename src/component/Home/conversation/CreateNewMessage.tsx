@@ -29,8 +29,6 @@ const CreateNewMessage = () => {
 
 
 
-
-
     useEffect(() => {
 
         if (searchTerm) {
