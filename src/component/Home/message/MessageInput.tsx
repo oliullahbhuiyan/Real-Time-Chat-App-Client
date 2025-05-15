@@ -286,9 +286,22 @@ const MessageInput: React.FC = () => {
 
   useEffect(() => {
     if (!message) {
+      socket.emit("typing", {
+        message: message,
+        senderId: currentUserId,
+        conversationId,
+        typing: false,
+      });
       return;
     }
- 
+
+      socket.emit("typing", {
+        message: message,
+        senderId: currentUserId,
+        conversationId,
+        typing: true,
+      });
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Enter") {
         setMessage("");
@@ -303,6 +316,7 @@ const MessageInput: React.FC = () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [message, conversationId]);
+
   return (
     <>
       {isAnyFileUploading && (

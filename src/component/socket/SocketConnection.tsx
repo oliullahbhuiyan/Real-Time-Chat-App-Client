@@ -16,7 +16,7 @@ const SocketConnection = () => {
 
     socket.on("connect", () => {
       // Notify server of the user ID, server will handle room joining
-      socket.emit("registerUser", user.id);
+      socket.emit("joinConversations", user.id);
     });
 
     // New message received
@@ -65,16 +65,16 @@ const SocketConnection = () => {
     });
 
     // Typing indicator
-    socket.on("typing", ({ conversationId, userId }) => {
-      console.log(`User ${userId} is typing in conversation ${conversationId}`);
+    socket.on("typing", ({ conversationId, senderId,message,typing }) => {
+      console.log(`User ${senderId} is typing in conversation ${conversationId} says ${message} and typing=${typing}`);
       // Optional: Dispatch Redux or state update
     });
 
     // Missed messages sent on connect
-    socket.on("missedMessages", (messages: any[]) => {
-      console.log("Received missed messages", messages);
-      // Optional: push to Redux here if needed
-    });
+    // socket.on("missedMessages", (messages: any[]) => {
+    //   console.log("Received missed messages", messages);
+    //   // Optional: push to Redux here if needed
+    // });
 
     socket.on("disconnect", () => {
       socket.emit("userDisconnected", user.id);
