@@ -19,7 +19,6 @@ const MessageInput: React.FC = () => {
   const [isAnyFileUploading, setIsAnyFileUploading] = useState(false);
   const { data } = useGetConversationByIdQuery(conversationId);
   const conversation = data?.data;
-  const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 const isTypingRef = useRef(false);
   // const otherUser = conversation?.conversationsUsers.find(
   //   (user) => user.userId !== currentUserId
@@ -288,8 +287,8 @@ const isTypingRef = useRef(false);
 useEffect(() => {
   const handleKeyDown = (event: KeyboardEvent) => {
     if (event.key === "Enter") {
-      setMessage("");
       handleSendMessage();
+      setMessage("");
     }
   };
 
@@ -298,7 +297,7 @@ useEffect(() => {
   return () => {
     window.removeEventListener("keydown", handleKeyDown);
   };
-}, []);
+}, [handleSendMessage]);
 
 
 useEffect(() => {

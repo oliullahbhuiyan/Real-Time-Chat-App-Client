@@ -12,10 +12,15 @@ const SocketConnection = () => {
 
   useEffect(() => {
     if (!user) return;
-
-    socket.connect();
+   
+ // ✅ Prevent duplicate connections
+    if (!socket?.connected) {
+      socket.connect();
+    }
 
     socket.on("connect", () => {
+
+       console.log(`User ${user.id} is connected`);
       // Notify server of the user ID, server will handle room joining
       socket.emit("joinConversations", user.id);
     });
@@ -92,6 +97,7 @@ const SocketConnection = () => {
     // });
 
     socket.on("disconnect", () => {
+       console.log(`User ${user.id} is disconnected`);
       socket.emit("userDisconnected", user.id);
     });
 
