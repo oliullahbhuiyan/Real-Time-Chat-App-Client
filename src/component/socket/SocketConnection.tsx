@@ -4,7 +4,7 @@ import useCurrentUser from "../../hooks/useCurrentUser";
 import socket from "../../lib/socket";
 import { useAppDispatch } from "../../redux/hooks";
 import { baseApi } from "../../redux/api/baseApi";
-import { retry } from "@reduxjs/toolkit/query";
+
 
 const SocketConnection = () => {
   const user = useCurrentUser();
@@ -83,27 +83,6 @@ const SocketConnection = () => {
         )
       );
 
-       dispatch(
-        baseApi.util.updateQueryData(
-          "getMyConversations" as never,
-          null as never,
-          (draft: any) => {
-            const conversation = draft.data.find((c: any) => c.id === conversationId);
-            if (conversation) {
-              conversation.lastMessage = message.message;
-              conversation.lastMessageType = message.lastMessageType;
-              conversation.updatedAt = new Date().toISOString();
-            } else {
-              draft.data.unshift({
-                id: conversationId,
-                lastMessage: message.message,
-                lastMessageType: message.lastMessageType,
-                updatedAt: new Date().toISOString(),
-              });
-            }
-          }
-        )
-      );
     });
 
     // Missed messages sent on connect

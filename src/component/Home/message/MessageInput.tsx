@@ -19,7 +19,8 @@ const MessageInput: React.FC = () => {
   const [isAnyFileUploading, setIsAnyFileUploading] = useState(false);
   const { data } = useGetConversationByIdQuery(conversationId);
   const conversation = data?.data;
-  
+  const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+const isTypingRef = useRef(false);
   // const otherUser = conversation?.conversationsUsers.find(
   //   (user) => user.userId !== currentUserId
   // );
@@ -284,38 +285,49 @@ const MessageInput: React.FC = () => {
     }
   };
 
-  useEffect(() => {
-    if (!message) {
-      socket.emit("typing", {
-        message: message,
-        senderId: currentUserId,
-        conversationId,
-        typing: false,
-      });
-      return;
+useEffect(() => {
+  const handleKeyDown = (event: KeyboardEvent) => {
+    if (event.key === "Enter") {
+      setMessage("");
+      handleSendMessage();
     }
+  };
 
-      socket.emit("typing", {
-        message: message,
-        senderId: currentUserId,
-        conversationId,
-        typing: true,
-      });
+  window.addEventListener("keydown", handleKeyDown);
 
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Enter") {
-        setMessage("");
-        handleSendMessage();
-      }
-    };
+  return () => {
+    window.removeEventListener("keydown", handleKeyDown);
+  };
+}, []);
 
-    window.addEventListener("keydown", handleKeyDown);
 
-    // Cleanup the event listener on component unmount
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [message, conversationId]);
+useEffect(() => {
+  if (!socket || !currentUserId || !conversationId) return;
+
+  // If message becomes empty — stop typing immediately
+  if (!message && isTypingRef.current) {
+    socket.emit("typing", {
+      message: "",
+      senderId: currentUserId,
+      conversationId,
+      typing: false,
+    });
+    isTypingRef.current = false;
+    return;
+  }
+
+  // If message has content and we're not already marked as typing
+  if (message && !isTypingRef.current) {
+    socket.emit("typing", {
+      message,
+      senderId: currentUserId,
+      conversationId,
+      typing: true,
+    });
+    isTypingRef.current = true;
+  }
+}, [message]);
+
 
   return (
     <>
