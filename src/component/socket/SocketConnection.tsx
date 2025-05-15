@@ -15,16 +15,13 @@ const SocketConnection = () => {
     socket.connect();
 
     socket.on("connect", () => {
-      console.log("Socket client connected", user.id);
 
       // Join a room named after the user ID
-      socket.emit("joinRoom", user.id);
+      socket.emit("joinHisRoom", user.id);
 
       // Set active users on server
-      socket.emit("setActiveUsers", {
+      socket.emit("setActiveUser", {
         userId: user.id,
-        socketId: socket.id,
-        userInfo: user,
       });
     });
 
@@ -75,13 +72,18 @@ const SocketConnection = () => {
   )
 );
     });
+ socket.on("disconnect", () => {
+    socket.emit("userDisconnected", user.id)
+  });
+
+
 
     return () => {
       socket.off("connect");
       socket.off("sendMessage");
       socket.disconnect();
     };
-  }, [user]);
+  }, [dispatch, user]);
 
   return null;
 };
