@@ -19,13 +19,12 @@ const MessageInput: React.FC = () => {
   const [isAnyFileUploading, setIsAnyFileUploading] = useState(false);
   const { data } = useGetConversationByIdQuery(conversationId);
   const conversation = data?.data;
-const isTypingRef = useRef(false);
+  const isTypingRef = useRef(false);
   // const otherUser = conversation?.conversationsUsers.find(
   //   (user) => user.userId !== currentUserId
   // );
 
   // const receiverUserId = otherUser?.userId;
-
 
   // upload voice messages functions
   const handleAudioUpload = async (audioFile: File) => {
@@ -284,49 +283,47 @@ const isTypingRef = useRef(false);
     }
   };
 
-useEffect(() => {
-  const handleKeyDown = (event: KeyboardEvent) => {
-    if (event.key === "Enter") {
-      handleSendMessage();
-      setMessage("");
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Enter") {
+        handleSendMessage();
+        setMessage("");
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [handleSendMessage]);
+
+  useEffect(() => {
+    if (!socket || !currentUserId || !conversationId) return;
+
+    // If message becomes empty — stop typing immediately
+    if (!message && isTypingRef.current) {
+      socket.emit("typing", {
+        message: "",
+        senderId: currentUserId,
+        conversationId,
+        typing: false,
+      });
+      isTypingRef.current = false;
+      return;
     }
-  };
 
-  window.addEventListener("keydown", handleKeyDown);
-
-  return () => {
-    window.removeEventListener("keydown", handleKeyDown);
-  };
-}, [handleSendMessage]);
-
-
-useEffect(() => {
-  if (!socket || !currentUserId || !conversationId) return;
-
-  // If message becomes empty — stop typing immediately
-  if (!message && isTypingRef.current) {
-    socket.emit("typing", {
-      message: "",
-      senderId: currentUserId,
-      conversationId,
-      typing: false,
-    });
-    isTypingRef.current = false;
-    return;
-  }
-
-  // If message has content and we're not already marked as typing
-  if (message && !isTypingRef.current) {
-    socket.emit("typing", {
-      message,
-      senderId: currentUserId,
-      conversationId,
-      typing: true,
-    });
-    isTypingRef.current = true;
-  }
-}, [message]);
-
+    // If message has content and we're not already marked as typing
+    if (message && !isTypingRef.current) {
+      socket.emit("typing", {
+        message,
+        senderId: currentUserId,
+        conversationId,
+        typing: true,
+      });
+      isTypingRef.current = true;
+    }
+  }, [message]);
 
   return (
     <>
@@ -335,14 +332,15 @@ useEffect(() => {
           <span className="loading loading-spinner loading-lg absolute -mt-12"></span>
         </div>
       )}
-  {conversation?.typing && (
-<div className="flex justify-center items-center ">
-    <div className="flex items-center gap-2">
-      <span className="loading loading-dots loading-md text-gray-500" />
-      <span className="text-sm text-gray-500">Typing...</span>
-    </div>
-  </div>
-)}
+      {conversation?.typing>0 && (
+        <div className="flex justify-center items-center ">
+          <div className="flex items-center gap-2">
+            <span className="loading loading-dots loading-md text-gray-500" />
+            {conversation?.isGroup &&<span className="text-sm text-gray-500">{conversation?.typing} userTyping...</span>}
+            {!conversation?.isGroup &&<span className="text-sm text-gray-500">Typing...</span>}
+          </div>
+        </div>
+      )}
       <section className="py-2 relative">
         <input
           onChange={(e) => setMessage(e.target.value)}

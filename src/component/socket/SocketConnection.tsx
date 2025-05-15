@@ -80,9 +80,9 @@ const SocketConnection = () => {
           conversationId as never,
           (draft: any) => {
             if (typing) {
-             draft.data.typing=true
+             draft.data.typing=draft.data.typing?draft.data.typing+1:draft.data.typing=1;
             } else {
-              draft.data.typing=false
+              draft.data.typing=draft.data.typing?draft.data.typing-1:draft.data.typing=0
             }
           }
         )
