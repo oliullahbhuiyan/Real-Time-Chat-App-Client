@@ -3,8 +3,8 @@ import { useEffect } from "react";
 import useCurrentUser from "../../hooks/useCurrentUser";
 import socket from "../../lib/socket";
 import { useAppDispatch } from "../../redux/hooks";
-import conversationApi from "../../redux/features/conversation/conversationApi";
 import { baseApi } from "../../redux/api/baseApi";
+
 const SocketConnection = () => {
   const user = useCurrentUser();
   const dispatch = useAppDispatch();
@@ -15,37 +15,27 @@ const SocketConnection = () => {
     socket.connect();
 
     socket.on("connect", () => {
-
-      // Join a room named after the user ID
-      socket.emit("joinHisRoom", user.id);
-
-      // Set active users on server
-      socket.emit("setActiveUser", {
-        userId: user.id,
-      });
+      // Notify server of the user ID, server will handle room joining
+      socket.emit("registerUser", user.id);
     });
 
-    // Listen for messages sent to this user
-    socket.on("sendMessage", (message) => {
-      const conversationId = message.conversationId; // or however you identify it
-     console.log(message);
+    // New message received
+    socket.on("sendMessage", (message: any) => {
+      const conversationId = message.conversationId;
+
       dispatch(
         baseApi.util.updateQueryData(
           "getMyConversations" as never,
           null as never,
           (draft: any) => {
-            const conversation = draft.data.find(
-              (c: any) => c.id === conversationId
-            );
+            const conversation = draft.data.find((c: any) => c.id === conversationId);
             if (conversation) {
-              // Update the last message and updated timestamp
               conversation.lastMessage = message.message;
               conversation.lastMessageType = message.lastMessageType;
-              conversation.updatedAt = new Date().toISOString(); // or from message if included
-            }
-
-            if (!conversation) {
+              conversation.updatedAt = new Date().toISOString();
+            } else {
               draft.data.unshift({
+                id: conversationId,
                 lastMessage: message.message,
                 lastMessageType: message.lastMessageType,
                 updatedAt: new Date().toISOString(),
@@ -54,33 +44,47 @@ const SocketConnection = () => {
           }
         )
       );
-  dispatch(
-  baseApi.util.updateQueryData(
-    "getMyMessagesByConversationId" as never,
-    conversationId as never,
-    (draft: any) => {
-      if (Array.isArray(draft.data)) {
-        draft.data.push({
-          message: message.message,
-          type: message.lastMessageType,
-          updatedAt: new Date().toISOString(),
-          conversationId: conversationId,
-          senderId: message.senderId
-        });
-      }
-    }
-  )
-);
+
+      dispatch(
+        baseApi.util.updateQueryData(
+          "getMyMessagesByConversationId" as never,
+          conversationId as never,
+          (draft: any) => {
+            if (Array.isArray(draft.data)) {
+              draft.data.push({
+                message: message.message,
+                type: message.lastMessageType,
+                updatedAt: new Date().toISOString(),
+                conversationId: conversationId,
+                senderId: message.senderId,
+              });
+            }
+          }
+        )
+      );
     });
- socket.on("disconnect", () => {
-    socket.emit("userDisconnected", user.id)
-  });
 
+    // Typing indicator
+    socket.on("typing", ({ conversationId, userId }) => {
+      console.log(`User ${userId} is typing in conversation ${conversationId}`);
+      // Optional: Dispatch Redux or state update
+    });
 
+    // Missed messages sent on connect
+    socket.on("missedMessages", (messages: any[]) => {
+      console.log("Received missed messages", messages);
+      // Optional: push to Redux here if needed
+    });
+
+    socket.on("disconnect", () => {
+      socket.emit("userDisconnected", user.id);
+    });
 
     return () => {
       socket.off("connect");
       socket.off("sendMessage");
+      socket.off("typing");
+      socket.off("missedMessages");
       socket.disconnect();
     };
   }, [dispatch, user]);

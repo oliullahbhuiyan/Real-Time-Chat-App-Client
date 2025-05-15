@@ -19,14 +19,13 @@ const MessageInput: React.FC = () => {
   const [isAnyFileUploading, setIsAnyFileUploading] = useState(false);
   const { data } = useGetConversationByIdQuery(conversationId);
   const conversation = data?.data;
-const otherUser = conversation?.conversationsUsers.find(
-  (user) => user.userId !== currentUserId
-);
+  const otherUser = conversation?.conversationsUsers.find(
+    (user) => user.userId !== currentUserId
+  );
 
-const receiverUserId = otherUser?.userId;
+  const receiverUserId = otherUser?.userId;
 
-  console.log({currentUserId,receiverUserId,conversation});
-
+  console.log({ currentUserId, receiverUserId, conversation });
 
   // upload voice messages functions
   const handleAudioUpload = async (audioFile: File) => {
@@ -104,7 +103,7 @@ const receiverUserId = otherUser?.userId;
         lastMessage: message,
         lastMessageType: "text",
         conversationId,
-        senderId:currentUserId
+        senderId: currentUserId,
       },
     };
     dispatch(
@@ -114,9 +113,9 @@ const receiverUserId = otherUser?.userId;
     ).unwrap();
     socket.emit("sendMessage", {
       message: message,
-      receiverId: receiverUserId,
+      senderId: currentUserId,
       conversationId,
-      lastMessageType:"text"
+      lastMessageType: "text",
     });
 
     setMessage("");
@@ -289,6 +288,7 @@ const receiverUserId = otherUser?.userId;
     if (!message) {
       return;
     }
+ 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Enter") {
         setMessage("");
