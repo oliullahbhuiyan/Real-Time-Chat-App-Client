@@ -19,13 +19,13 @@ const MessageInput: React.FC = () => {
   const [isAnyFileUploading, setIsAnyFileUploading] = useState(false);
   const { data } = useGetConversationByIdQuery(conversationId);
   const conversation = data?.data;
-  const otherUser = conversation?.conversationsUsers.find(
-    (user) => user.userId !== currentUserId
-  );
+  
+  // const otherUser = conversation?.conversationsUsers.find(
+  //   (user) => user.userId !== currentUserId
+  // );
 
-  const receiverUserId = otherUser?.userId;
+  // const receiverUserId = otherUser?.userId;
 
-  console.log({ currentUserId, receiverUserId, conversation });
 
   // upload voice messages functions
   const handleAudioUpload = async (audioFile: File) => {
@@ -324,6 +324,14 @@ const MessageInput: React.FC = () => {
           <span className="loading loading-spinner loading-lg absolute -mt-12"></span>
         </div>
       )}
+  {conversation?.typing && (
+<div className="flex justify-center items-center ">
+    <div className="flex items-center gap-2">
+      <span className="loading loading-dots loading-md text-gray-500" />
+      <span className="text-sm text-gray-500">Typing...</span>
+    </div>
+  </div>
+)}
       <section className="py-2 relative">
         <input
           onChange={(e) => setMessage(e.target.value)}
