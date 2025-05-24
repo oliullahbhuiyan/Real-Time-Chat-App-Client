@@ -102,30 +102,18 @@ const conversationApi = baseApi.injectEndpoints({
                 ))
 
 
-                // eslint-disable-next-line @typescript-eslint/no-unused-vars
-                const optimisticMessageUpdateInCache = dispatch(baseApi.util.updateQueryData("getMyMessagesByConversationId" as never, arg.conversationId as never, (draft: any) => {
+              
+
+
+                try {
+                    const res: any = await queryFulfilled;
+            
+                   dispatch(baseApi.util.updateQueryData("getMyMessagesByConversationId" as never, res?.data?.data?.conversation?.id as never, (draft: any) => {
                     const message = arg.payload.lastMessage;
                     if (draft) {
                         draft.data.push({ message, type: "text" })
                     }
                 }))
-
-
-                try {
-                    const res: any = await queryFulfilled;
-
-                    // if (res.data.statusCode === 200) {
-                    //     // update message cache
-
-                    //     dispatch(baseApi.util.updateQueryData("getMyMessagesByConversationId" as never, arg.conversationId as never, (draft: any) => {
-                    //         console.log(arg);
-
-                    //         if (draft) {
-                    //             // optimisticMessageUpdateInCache.undo()
-                    //             draft.data.push(res.data.data.message)
-                    //         }
-                    //     }))
-                    // }
 
 
 
