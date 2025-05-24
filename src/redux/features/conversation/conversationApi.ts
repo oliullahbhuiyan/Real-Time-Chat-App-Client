@@ -63,7 +63,7 @@ const conversationApi = baseApi.injectEndpoints({
                     groupName?: string,
                     groupPhoto?: string,
                     conversationsUsers: { userId: string }[]
-                }, conversationId: string | undefined
+                }
             }) => {
 
                 return {

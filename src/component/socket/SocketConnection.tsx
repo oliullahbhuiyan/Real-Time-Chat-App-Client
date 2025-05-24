@@ -25,8 +25,8 @@ const SocketConnection = () => {
 
     // New message received
     socket.on("sendMessage", (message: any) => {
-      const conversationId = message.conversationId;
-
+      const conversationId = message?.conversationId;
+console.log({conversationId});
       dispatch(
         baseApi.util.updateQueryData(
           "getMyConversations" as never,

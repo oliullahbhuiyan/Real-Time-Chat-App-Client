@@ -106,7 +106,7 @@ const CreateNewMessage = () => {
     };
     dispatch(
       conversationApi.createOrUpdateConversationThenSlientlyCreateMessage.initiate(
-        { payload, conversationId: undefined }
+        { payload }
       )
     )
       .unwrap()
