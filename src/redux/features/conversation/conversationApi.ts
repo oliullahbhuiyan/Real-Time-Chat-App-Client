@@ -27,33 +27,9 @@ const conversationApi = baseApi.injectEndpoints({
                 url: "/conversation/my-conversations",
                 method: "GET"
             }),
-        //     async onCacheEntryAdded(arg, { cacheDataLoaded, cacheEntryRemoved, updateCachedData }) {
-        //         // create socket 
-        //         const socket = io(`${import.meta.env.VITE_SERVER_API}`)
 
-        //         try {
-        //             await cacheDataLoaded
-        //             socket.on("oli", (data) => {
-        //                 console.log(data);
-        //             })
-        //         }
-        //         catch (err) {
-        //             console.log(err);
-        //         }
-        //     }
         }),
-        getConversationById: builder.query({
-            query: (id) => ({
-                url: `/conversation/conversationById/${id}`,
-                method: "GET"
-            })
-        }),
-        // getConversationByParticipants: builder.query({
-        //     query: (participants: string) => ({
-        //         url: `/conversation/conversationByParticipants?participants=${participants}`,
-        //         method: "GET"
-        //     })
-        // }),
+  
         createOrUpdateConversationThenSlientlyCreateMessage: builder.mutation({
             query: (data: {
                 payload: {
@@ -324,42 +300,15 @@ const conversationApi = baseApi.injectEndpoints({
 
 
 
-
-
-        // updateConversationByParticipants: builder.mutation({
-        //     query: (payload: { data: { lastMessage: string, groupName?: string, groupPhoto?: string }, participants: string }) => {
-
-        //         return {
-        //             url: `/conversation/updateConversationByParticipants?participants=${payload?.participants}`,
-        //             method: "PUT",
-        //             body: payload.data
-        //         }
-        //     },
-        //     async onQueryStarted(arg, { queryFulfilled, dispatch }) {
-        //         const conversation: any = await queryFulfilled;
-        //         if (conversation.data.success && conversation.data.data.id) {
-        //             const payload = {
-        //                 message: arg.data.lastMessage,
-        //                 conversationId: conversation.data.data.id
-        //             }
-        //             dispatch(messageApi.createMessage.initiate(payload)).unwrap()
-        //         }
-        //     }
-        // }),
-
-
     }),
 })
 
 
 export const {
     useGetMyConversationsQuery,
-    useGetConversationByIdQuery,
-    // useGetConversationByParticipantsQuery,
     useCreateOrUpdateConversationThenSlientlyCreateMessageMutation,
     useCreateGroupConversationThenSlientlyCreateMessageMutation,
     useUpdateConversationThenSlientlyCreateMessageMutation,
-    // useUpdateConversationByParticipantsMutation
 } = conversationApi
 
 export default conversationApi.endpoints;

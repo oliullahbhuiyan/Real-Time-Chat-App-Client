@@ -9,28 +9,13 @@ const messageApi = baseApi.injectEndpoints({
                 method: "GET"
             })
         }),
-    
-        createMessage: builder.mutation({
-            query: (payload: {
-                message: string,
-                type?: string,
-                conversationId: string
-            }) => {
 
-                return {
-                    url: `/message/create-message`,
-                    method: "POST",
-                    body: payload
-                }
-            },
-        },
-        ),
    
 
     }),
 })
 
 
-export const { useCreateMessageMutation,useGetMyMessagesByConversationIdQuery } = messageApi
+export const {useGetMyMessagesByConversationIdQuery } = messageApi
 
 export default messageApi.endpoints;
