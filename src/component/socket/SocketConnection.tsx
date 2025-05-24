@@ -26,7 +26,7 @@ const SocketConnection = () => {
     // New message received
     socket.on("sendMessage", (message: any) => {
       const conversationId = message?.conversationId;
-console.log({conversationId});
+
       dispatch(
         baseApi.util.updateQueryData(
           "getMyConversations" as never,
@@ -120,6 +120,11 @@ socket.on("sendNewMessage", (message: any) => {
       }
     )
   );
+});
+
+
+socket.on("joinIntoRoom", (roomId:string) => {
+socket.emit("joinRoom", roomId);
 });
 
 

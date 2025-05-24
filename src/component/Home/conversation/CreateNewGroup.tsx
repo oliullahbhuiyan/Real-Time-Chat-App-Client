@@ -198,7 +198,6 @@ const CreateNewMessage = () => {
             isGroup: conversation?.isGroup,
             receiverProfilePhoto: senderProfilePhoto,
             receiverProfileName: conversation?.receiverProfileName,
-            isGroupCreated: true,
           });
 
           navigate(`/inbox/${conversationId}`);
