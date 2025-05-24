@@ -57,7 +57,7 @@ function Login() {
                                     <label htmlFor='email' className="label">
                                         <span className={"label-text text-base-content "}>Email</span>
                                     </label>
-                                    <input defaultValue={"mdolihasan@gmail.com"} required name='email' id='email' placeholder='' className="input  input-bordered w-full " />
+                                    <input defaultValue={"olihasanmaruf@gmail.com"} required name='email' id='email' placeholder='' className="input  input-bordered w-full " />
                                 </div>
 
                                 <div className={`form-control w-full mt-4`}>
