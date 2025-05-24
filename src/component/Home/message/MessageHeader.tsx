@@ -9,6 +9,7 @@ const MessageHeader = () => {
   const { conversationId } = useParams();
   const { data } = useGetConversationByIdQuery(conversationId);
   const conversation = data?.data;
+  console.log({conversation,conversationId});
 
   return (
     <section className="flex justify-between items-center">

@@ -29,7 +29,13 @@ const conversationApi = baseApi.injectEndpoints({
             }),
 
         }),
-  
+        getConversationById: builder.query({
+            query: (id) => ({
+                url: `/conversation/conversationById/${id}`,
+                method: "GET"
+            })
+        }),
+
         createOrUpdateConversationThenSlientlyCreateMessage: builder.mutation({
             query: (data: {
                 payload: {
@@ -78,18 +84,18 @@ const conversationApi = baseApi.injectEndpoints({
                 ))
 
 
-              
+
 
 
                 try {
                     const res: any = await queryFulfilled;
-            
-                   dispatch(baseApi.util.updateQueryData("getMyMessagesByConversationId" as never, res?.data?.data?.conversation?.id as never, (draft: any) => {
-                    const message = arg.payload.lastMessage;
-                    if (draft) {
-                        draft.data.push({ message, type: "text" })
-                    }
-                }))
+
+                    dispatch(baseApi.util.updateQueryData("getMyMessagesByConversationId" as never, res?.data?.data?.conversation?.id as never, (draft: any) => {
+                        const message = arg.payload.lastMessage;
+                        if (draft) {
+                            draft.data.push({ message, type: "text" })
+                        }
+                    }))
 
 
 
@@ -124,8 +130,6 @@ const conversationApi = baseApi.injectEndpoints({
             }
         },
         ),
-
-
 
 
         updateConversationThenSlientlyCreateMessage: builder.mutation({
@@ -203,7 +207,7 @@ const conversationApi = baseApi.injectEndpoints({
 
                 try {
                     const res: any = await queryFulfilled;
-         
+
                     // console.log(res.data.statusCode);
                     if (res.data.statusCode === 201) {
                         // update message cache
@@ -306,6 +310,7 @@ const conversationApi = baseApi.injectEndpoints({
 
 export const {
     useGetMyConversationsQuery,
+    useGetConversationByIdQuery,
     useCreateOrUpdateConversationThenSlientlyCreateMessageMutation,
     useCreateGroupConversationThenSlientlyCreateMessageMutation,
     useUpdateConversationThenSlientlyCreateMessageMutation,
